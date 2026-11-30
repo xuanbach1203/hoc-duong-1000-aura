@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học Đường 1000 Aura - Game Thẻ Bài Chiến Thuật</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    body.phase-hoc {
+      background: radial-gradient(circle at top, #1e1b4b 0%, #172554 45%, #090d16 100%);
+    }
+    body.phase-rachoi {
+      background: radial-gradient(circle at top, #064e3b 0%, #065f46 40%, #090d16 100%);
+    }
+    body.phase-hetgio {
+      background: radial-gradient(circle at top, #7c2d12 0%, #9a3412 40%, #090d16 100%);
+    }
+
+    .tcg-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      transform-style: preserve-3d;
+    }
+    .tcg-card:hover:not(:disabled) {
+      transform: translateY(-10px) scale(1.03);
+      z-index: 20;
+    }
+    .tcg-card:active:not(:disabled) {
+      transform: translateY(-3px) scale(0.98);
+    }
+
+    @keyframes cardFlyIn {
+      0% {
+        opacity: 0;
+        transform: translateY(36px) scale(1.15) rotate(-6deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.04) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+    .animate-card-fly {
+      animation: cardFlyIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes eventFlip3D {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) rotateY(-140deg) scale(0.88);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) rotateY(0deg) scale(1);
+      }
+    }
+    .animate-event-flip {
+      animation: eventFlip3D 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatPop {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.8);
+      }
+      20% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1.18);
+      }
+      80% {
+        opacity: 1;
+        transform: translateY(-30px) scale(1.02);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.95);
+      }
+    }
+    .floating-delta {
+      animation: floatPop 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes lightShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 3px); }
+      50% { transform: translate(5px, -3px); }
+      75% { transform: translate(-4px, -2px); }
+    }
+    .shake-light {
+      animation: lightShake 0.35s ease-in-out;
+    }
+
+    @keyframes heavyImpactShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-9px, 5px) rotate(-0.7deg); }
+      40% { transform: translate(9px, -5px) rotate(0.7deg); }
+      60% { transform: translate(-7px, -3px) rotate(-0.4deg); }
+      80% { transform: translate(7px, 3px) rotate(0.4deg); }
+    }
+    .shake-heavy {
+      animation: heavyImpactShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes barDamageFlash {
+      0%, 100% { filter: brightness(1); }
+      40% { filter: brightness(1.8) saturate(1.5); box-shadow: 0 0 20px rgba(244, 63, 94, 0.85); }
+    }
+    .aura-bar-hit {
+      animation: barDamageFlash 0.45s ease-out;
+    }
+
+    @keyframes barHealFlash {
+      0%, 100% { filter: brightness(1); }
+      40% { filter: brightness(1.6); box-shadow: 0 0 20px rgba(52, 211, 153, 0.85); }
+    }
+    .aura-bar-heal {
+      animation: barHealFlash 0.45s ease-out;
+    }
+
+    @keyframes radialShockwave {
+      0% {
+        opacity: 0.9;
+        transform: scale(0.2);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(2.3);
+      }
+    }
+    .shockwave-ring {
+      animation: radialShockwave 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes bannerSlideSweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-110%) scale(0.96);
+      }
+      18% {
+        opacity: 1;
+        transform: translateX(0%) scale(1.02);
+      }
+      82% {
+        opacity: 1;
+        transform: translateX(0%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(110%) scale(0.96);
+      }
+    }
+    .event-banner-sweep {
+      animation: bannerSlideSweep 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .battle-log-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .battle-log-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 999px;
+    }
+    .battle-log-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+    .battle-log-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+  </style>
+</head>
+<body id="gameRoot" class="phase-hoc flex flex-col justify-between p-2 sm:p-4 relative">
+
+  <!-- Character / Faction Selection Screen -->
+  <div id="setupScreen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="w-full max-w-4xl bg-slate-900 border border-amber-400/50 rounded-3xl p-5 sm:p-7 shadow-2xl my-auto">
+      <div class="text-center mb-5">
+        <div class="text-4xl mb-2">🎓</div>
+        <h1 class="text-2xl sm:text-3xl font-black text-amber-300">HỌC ĐƯỜNG 1000 AURA</h1>
+        <p class="text-slate-300 text-sm mt-1.5">Chọn phe và 1 trong 14 nhân vật để bắt đầu trận đấu (mỗi nhân vật có kỹ năng riêng)</p>
+      </div>
+
+      <div id="factionChoices" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+        <button type="button" onclick="chooseFaction('hs')" class="rounded-2xl border-2 border-blue-400 bg-blue-950/60 hover:bg-blue-900/75 p-4 text-left transition cursor-pointer">
+          <div class="font-black text-lg text-blue-200">🏃 PHE HỌC SINH (7 Nhân Vật)</div>
+          <div class="text-xs text-blue-100/80 mt-1">Bứt tốc, né đòn, lách luật và lật kèo trong Giờ ra chơi / Hết giờ</div>
+        </button>
+        <button type="button" onclick="chooseFaction('gv')" class="rounded-2xl border-2 border-rose-400 bg-rose-950/60 hover:bg-rose-900/75 p-4 text-left transition cursor-pointer">
+          <div class="font-black text-lg text-rose-200">👨‍🏫 PHE GIÁO VIÊN (7 Nhân Vật)</div>
+          <div class="text-xs text-rose-100/80 mt-1">Siết kỷ luật, cướp giờ, kiểm tra và khóa nhịp trong Giờ học</div>
+        </button>
+      </div>
+
+      <div id="characterPicker" class="hidden">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 id="characterHeading" class="font-black text-white text-lg">Chọn nhân vật</h2>
+          <button type="button" onclick="backToFaction()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">
+            ← Đổi phe
+          </button>
+        </div>
+        <div id="characterChoices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <p class="text-xs text-slate-400 text-center mt-5">
+        Đối thủ AI tự động thuộc phe còn lại và chọn ngẫu nhiên 1 nhân vật với kỹ năng riêng.
+      </p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Particle Canvas & VFX Overlay Layer -->
+  <canvas id="vfxCanvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+  <div id="vfxOverlayLayer" class="fixed inset-0 pointer-events-none z-40 flex items-center justify-center overflow-hidden"></div>
+
+  <!-- 1. TOP HUD -->
+  <header class="w-full max-w-6xl mx-auto bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3 sm:p-4 shadow-2xl relative z-10">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-xs sm:text-sm tracking-wide">
+          🎓 HỌC ĐƯỜNG 1000 AURA
+        </span>
+        <div id="roundBadge" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xs sm:text-sm">
+          VÒNG 1
+        </div>
+      </div>
+
+      <div id="phaseBadge" class="px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase shadow-lg transition-all duration-300 bg-indigo-600 border border-indigo-300 text-white">
+        📚 NHỊP: GIỜ HỌC
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSoundToggle" type="button" onclick="toggleSound()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold transition cursor-pointer">
+          🔊 Âm thanh: Bật
+        </button>
+        <button type="button" onclick="openCharacterSelect()" class="px-3 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/45 border border-sky-400/60 text-sky-200 text-xs font-extrabold transition cursor-pointer">
+          🎭 Đổi nhân vật
+        </button>
+        <button type="button" onclick="resetGame(false)" class="px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/45 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold shadow-md transition cursor-pointer flex items-center gap-1.5">
+          <span>🔄</span>
+          <span>Bắt đầu lại từ đầu</span>
+        </button>
+        <button type="button" onclick="startRound8Preset()" class="px-3 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/50 text-purple-200 text-xs font-bold transition cursor-pointer">
+          ⚡ Tiếp tục Vòng 8 (495 vs 595)
+        </button>
+      </div>
+    </div>
+
+    <!-- Dual Aura Progress Bars -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5">
+      <!-- Student Aura -->
+      <div id="hsProfileBox" class="relative bg-slate-950/70 border border-blue-500/40 rounded-xl p-2.5 sm:p-3 transition-all duration-300">
+        <div id="hsDeltaAnchor" class="absolute right-4 -top-2 z-30"></div>
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🏃‍♂️</span>
+            <div>
+              <div id="hsRoleLabel" class="text-xs text-blue-300 font-semibold">PHE HỌC SINH (BẠN)</div>
+              <div id="hsCharName" class="text-sm sm:text-base font-extrabold text-white">Chiến thần cúp học / Trễ giờ</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="hsAuraText" class="text-lg sm:text-2xl font-black text-blue-400">100</span>
+            <span class="text-xs text-slate-400 font-bold">/ 1000 Aura</span>
+          </div>
+        </div>
+        <div id="hsBarContainer" class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+          <div id="hsAuraBar" class="h-full rounded-full bg-gradient-to-r from-blue-600 via-cyan-400 to-emerald-400 transition-all duration-500" style="width: 10%"></div>
+        </div>
+        <div id="hsStatusTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[20px]"></div>
+      </div>
+
+      <!-- Teacher Aura -->
+      <div id="gvProfileBox" class="relative bg-slate-950/70 border border-rose-500/40 rounded-xl p-2.5 sm:p-3 transition-all duration-300">
+        <div id="gvDeltaAnchor" class="absolute right-4 -top-2 z-30"></div>
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">👨‍🏫</span>
+            <div>
+              <div id="gvRoleLabel" class="text-xs text-rose-300 font-semibold">PHE GIÁO VIÊN (AI)</div>
+              <div id="gvCharName" class="text-sm sm:text-base font-extrabold text-white">GV dạy lố giờ</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="gvAuraText" class="text-lg sm:text-2xl font-black text-rose-400">100</span>
+            <span class="text-xs text-slate-400 font-bold">/ 1000 Aura</span>
+          </div>
+        </div>
+        <div id="gvBarContainer" class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+          <div id="gvAuraBar" class="h-full rounded-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-500" style="width: 10%"></div>
+        </div>
+        <div id="gvStatusTags" class="flex flex-wrap gap-1.5 mt-2 min-h-[20px]"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. CENTER ARENA -->
+  <main class="w-full max-w-6xl mx-auto my-3 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 flex-1 items-stretch">
+    <!-- Left: Current Event -->
+    <section class="lg:col-span-4 bg-slate-900/75 backdrop-blur-md border border-amber-500/40 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xl">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🔔 Sự kiện đầu vòng</span>
+          <span id="eventPhaseTag" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">GIỜ HỌC</span>
+        </div>
+
+        <div id="eventCardBox" class="animate-event-flip bg-gradient-to-br from-slate-800 via-slate-900 to-amber-950/40 border-2 border-amber-400/60 rounded-2xl p-4 shadow-inner">
+          <div class="flex items-center gap-3 mb-2">
+            <div id="eventIcon" class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
+              🎯
+            </div>
+            <h2 id="eventTitle" class="text-base sm:text-lg font-black text-amber-200 leading-snug">
+              KIỂM TRA MIỆNG BẤT NGỜ
+            </h2>
+          </div>
+          <p id="eventDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Trong Giờ học: Học sinh mất 80 Aura nếu không có thẻ hoặc kỹ năng ứng phó.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] sm:text-xs text-slate-400 space-y-1">
+        <div class="flex items-center justify-between">
+          <span>📚 <strong class="text-indigo-300">Giờ học:</strong></span>
+          <span>Lợi thế Giáo viên &amp; lách luật</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>⚽ <strong class="text-emerald-300">Giờ ra chơi:</strong></span>
+          <span>Học sinh farm điểm cực nhanh</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>⏰ <strong class="text-orange-300">Hết giờ:</strong></span>
+          <span>Bứt tốc nước rút phút chót</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle: Played Cards -->
+    <section class="lg:col-span-4 bg-slate-900/75 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-xl">
+      <div class="text-center mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">⚔️ Khu Vực Ra Bài Vòng Này</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3 my-auto">
+        <div class="flex flex-col items-center">
+          <span class="text-[11px] font-bold text-blue-300 mb-1.5">HỌC SINH RA BÀI</span>
+          <div id="hsPlayedSlot" class="w-full min-h-[168px] rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/50 flex flex-col items-center justify-center p-2.5 text-center">
+            <span class="text-2xl opacity-40 mb-1">🃏</span>
+            <span class="text-xs text-slate-500">Chưa có bài đánh ra</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <span class="text-[11px] font-bold text-rose-300 mb-1.5">GIÁO VIÊN RA BÀI</span>
+          <div id="gvPlayedSlot" class="w-full min-h-[168px] rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/50 flex flex-col items-center justify-center p-2.5 text-center">
+            <span class="text-2xl opacity-40 mb-1">👨‍🏫</span>
+            <span class="text-xs text-slate-500">Chưa có bài đánh ra</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="turnBanner" class="mt-3 py-2 px-3 rounded-xl bg-blue-500/20 border border-blue-400/40 text-center text-xs sm:text-sm font-bold text-blue-200">
+        👉 Lượt của bạn: Hãy chọn 1 lá bài hoặc kích hoạt Kỹ năng!
+      </div>
+    </section>
+
+    <!-- Right: Scrollable Battle Log -->
+    <section class="lg:col-span-4 bg-slate-900/75 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3.5 sm:p-4 flex flex-col shadow-xl h-64 lg:h-80 min-h-0">
+      <div class="flex items-center justify-between mb-2 shrink-0">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">📜 Nhật Ký Trận Đấu (Kéo cuộn)</span>
+        <span id="cardsPlayedCounter" class="text-[11px] font-semibold text-slate-400">Đã đánh: 0/2 lá vòng này</span>
+      </div>
+      <div id="battleLog" class="battle-log-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-1 text-xs sm:text-[13px] select-text"></div>
+    </section>
+  </main>
+
+  <!-- 3. BOTTOM PLAYER AREA -->
+  <footer class="w-full max-w-6xl mx-auto bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-2xl">
+    <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3 pb-3 border-b border-slate-800">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button id="btnUseSkill" type="button" onclick="activatePlayerSkill()" class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-45 disabled:cursor-not-allowed border border-indigo-300/50 text-white font-extrabold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+          <span class="text-lg">⚡</span>
+          <div class="text-left">
+            <div id="skillButtonTitle">Kỹ năng: CHIẾN THẦN CÚP HỌC / TRỄ GIỜ</div>
+            <div id="skillButtonDesc" class="text-[10px] sm:text-[11px] font-medium text-indigo-100">Trừ 100 Aura để rút 2 thẻ; pha bứt phá thành công nhận +180 Aura.</div>
+          </div>
+        </button>
+        <span id="skillStateBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          ● SẴN SÀNG
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="btnNextTurn" type="button" onclick="endPlayerTurn()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
+          ⏭️ Qua lượt / Sang vòng mới
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span id="handHeaderLabel" class="text-xs font-bold text-slate-300">🖐️ TAY BÀI CỦA BẠN (Học sinh):</span>
+        <span id="handHint" class="text-xs font-semibold text-amber-300"></span>
+      </div>
+      <div id="playerHandGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
+    </div>
+  </footer>
+
+  <!-- 4. VICTORY / DEFEAT MODAL -->
+  <div id="endGameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-md bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-6 text-center shadow-2xl animate-event-flip">
+      <div id="modalEmoji" class="text-6xl mb-3">🏆</div>
+      <h2 id="modalTitle" class="text-2xl sm:text-3xl font-black text-amber-300 mb-2">CHIẾN THẮNG RỰC RỠ!</h2>
+      <p id="modalSubtitle" class="text-sm text-slate-300 mb-5 leading-relaxed">
+        Bạn đã chạm mốc 1000 Aura!
+      </p>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-5 flex justify-around text-sm">
+        <div>
+          <div class="text-xs text-blue-300 font-bold">PHE HỌC SINH</div>
+          <div id="modalHsScore" class="text-xl font-black text-blue-400">1000 Aura</div>
+        </div>
+        <div class="border-l border-slate-800"></div>
+        <div>
+          <div class="text-xs text-rose-300 font-bold">PHE GIÁO VIÊN</div>
+          <div id="modalGvScore" class="text-xl font-black text-rose-400">720 Aura</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="resetGame(false)" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+          🔄 Bắt đầu lại từ đầu (Vòng 1: 100 vs 100 Aura)
+        </button>
+        <button type="button" onclick="startRound8Preset()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm border border-purple-300/40 shadow-lg transition cursor-pointer">
+          ⚡ Tiếp tục Vòng 8 (HS 495 vs GV 595)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. CANVAS VFX & SCREEN SHAKE
+    const vfxCanvas = document.getElementById('vfxCanvas');
+    const vfxCtx = vfxCanvas.getContext('2d');
+    let particles = [];
+    let animFrameId = null;
+
+    function resizeVfxCanvas() {
+      vfxCanvas.width = window.innerWidth;
+      vfxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeVfxCanvas);
+    resizeVfxCanvas();
+
+    function spawnParticles(x, y, colors, count = 26, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = (2.5 + Math.random() * 5) * speedScale;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 3 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.02,
+          gravity: 0.14
+        });
+      }
+      if (!animFrameId) renderParticlesLoop();
+    }
+
+    function renderParticlesLoop() {
+      vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        vfxCtx.save();
+        vfxCtx.globalAlpha = Math.max(0, p.alpha);
+        vfxCtx.fillStyle = p.color;
+        vfxCtx.shadowBlur = 10;
+        vfxCtx.shadowColor = p.color;
+        vfxCtx.beginPath();
+        vfxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        vfxCtx.fill();
+        vfxCtx.restore();
+      }
+      if (particles.length > 0) {
+        animFrameId = requestAnimationFrame(renderParticlesLoop);
+      } else {
+        animFrameId = null;
+      }
+    }
+
+    function triggerScreenShake(heavy = false) {
+      const root = document.getElementById('gameRoot');
+      const cls = heavy ? 'shake-heavy' : 'shake-light';
+      root.classList.remove('shake-light', 'shake-heavy');
+      void root.offsetWidth;
+      root.classList.add(cls);
+      setTimeout(() => root.classList.remove(cls), 550);
+    }
+
+    function triggerSkillShockwave(theme = 'student') {
+      const overlay = document.getElementById('vfxOverlayLayer');
+      const ring = document.createElement('div');
+      const flash = document.createElement('div');
+      const isStudent = theme === 'student';
+
+      ring.className = `shockwave-ring absolute w-72 h-72 rounded-full border-8 ${
+        isStudent ? 'border-cyan-400 shadow-[0_0_60px_rgba(34,211,238,0.9)]' : 'border-rose-500 shadow-[0_0_60px_rgba(244,63,94,0.9)]'
+      }`;
+      flash.className = `fixed inset-0 transition-opacity duration-500 ${
+        isStudent ? 'bg-indigo-500/25' : 'bg-rose-600/25'
+      }`;
+
+      overlay.appendChild(flash);
+      overlay.appendChild(ring);
+
+      const profileBox = document.getElementById(isStudent ? 'hsProfileBox' : 'gvProfileBox');
+      profileBox.classList.add('ring-4', isStudent ? 'ring-cyan-400' : 'ring-rose-500');
+
+      spawnParticles(
+        window.innerWidth / 2,
+        window.innerHeight / 2,
+        isStudent ? ['#38bdf8', '#818cf8', '#34d399', '#fde047'] : ['#fb7185', '#f97316', '#facc15', '#ef4444'],
+        42,
+        1.4
+      );
+
+      setTimeout(() => { flash.style.opacity = '0'; }, 120);
+      setTimeout(() => {
+        ring.remove();
+        flash.remove();
+        profileBox.classList.remove('ring-4', 'ring-cyan-400', 'ring-rose-500');
+      }, 780);
+    }
+
+    function triggerEventBanner(title, phaseLabel, phaseType) {
+      const overlay = document.getElementById('vfxOverlayLayer');
+      const banner = document.createElement('div');
+
+      let bgGrad = 'from-indigo-700 via-blue-600 to-indigo-800 border-indigo-300';
+      let icon = '📚';
+      if (phaseType === 'GIỜ RA CHƠI') {
+        bgGrad = 'from-emerald-700 via-teal-600 to-emerald-800 border-emerald-300';
+        icon = '⚽';
+      } else if (phaseType === 'HẾT GIỜ') {
+        bgGrad = 'from-orange-700 via-amber-600 to-red-700 border-amber-300';
+        icon = '⏰';
+      }
+
+      banner.className = `event-banner-sweep px-6 py-3.5 rounded-2xl bg-gradient-to-r ${bgGrad} border-2 shadow-2xl text-center max-w-lg mx-4`;
+      banner.innerHTML = `
+        <div class="text-xs font-black uppercase tracking-widest text-white/90">${icon} SỰ KIỆN MỚI • NHỊP ${phaseLabel}</div>
+        <div class="text-lg sm:text-2xl font-black text-white mt-0.5 drop-shadow">${title}</div>
+      `;
+
+      overlay.appendChild(banner);
+      setTimeout(() => banner.remove(), 1650);
+    }
+
+    // 2. SOUND ENGINE (Tone.js)
+    let soundEnabled = true;
+    let synth = null;
+
+    function initAudio() {
+      if (!synth && typeof Tone !== 'undefined') {
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.3 }
+        }).toDestination();
+        synth.volume.value = -8;
+      }
+    }
+
+    function playSfx(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!synth) return;
+        if (Tone.context.state !== 'running') Tone.start();
+        const now = Tone.now();
+        if (type === 'card') synth.triggerAttackRelease(['C5', 'E5'], '16n', now);
+        else if (type === 'gain') synth.triggerAttackRelease(['E5', 'G5', 'B5'], '16n', now);
+        else if (type === 'damage') synth.triggerAttackRelease(['D3', 'A2'], '8n', now);
+        else if (type === 'skill') {
+          synth.triggerAttackRelease(['C5', 'G5', 'C6'], '8n', now);
+          synth.triggerAttackRelease(['E5', 'B5', 'E6'], '8n', now + 0.12);
+        } else if (type === 'event') {
+          synth.triggerAttackRelease(['G5'], '8n', now);
+          synth.triggerAttackRelease(['E5'], '8n', now + 0.16);
+          synth.triggerAttackRelease(['F5'], '8n', now + 0.32);
+          synth.triggerAttackRelease(['C5'], '4n', now + 0.48);
+        } else if (type === 'restart') synth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '16n', now);
+        else if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '4n', now);
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+    }
+
+    // 3. GAME DATA (14 CHARACTERS, EVENTS & CARDS)
+    const PHASES = {
+      HOC: 'GIỜ HỌC',
+      RACHOI: 'GIỜ RA CHƠI',
+      HETGIO: 'HẾT GIỜ'
+    };
+
+    const CHARACTERS_BY_FACTION = {
+      hs: [
+        {
+          id: 'hs_con_nha_nguoi_ta',
+          name: 'Con nhà người ta',
+          mode: 'passive',
+          skillTitle: 'Nội tại: Chuẩn mực học đường',
+          skillDesc: 'Mỗi khi vượt qua thử thách của Sự kiện hoặc giải quyết đúng tình huống, nhận thêm +50 Aura.'
+        },
+        {
+          id: 'hs_trum_phao',
+          name: 'Trùm "phao" & Cẩm nang',
+          mode: 'passive',
+          skillTitle: 'Nội tại: Lật ngược thế cờ',
+          skillDesc: '1 lần mỗi vòng, khi bị trừ Aura hoặc bắt lỗi, đổi thành +30 Aura.'
+        },
+        {
+          id: 'hs_thanh_ngu_gat',
+          name: 'Thánh ngủ gật',
+          mode: 'active',
+          skillTitle: 'Chủ động: Ngủ dưỡng sức',
+          skillDesc: 'Bỏ qua 1 hành động trong vòng để hồi +40 Aura; nếu bị đánh thức (mất Aura), mất thêm 30 Aura.'
+        },
+        {
+          id: 'hs_cay_hai',
+          name: 'Cây hài của lớp',
+          mode: 'passive',
+          skillTitle: 'Nội tại: Hài hước hóa giải',
+          skillDesc: 'Khi đối thủ bị trừ Aura bởi Sự kiện/hiệu ứng, nhận ké +30 Aura.'
+        },
+        {
+          id: 'hs_can_bo_lop',
+          name: 'Cán bộ lớp gương mẫu',
+          mode: 'active',
+          skillTitle: 'Chủ động/Nội tại: Khiên kỷ luật',
+          skillDesc: 'Miễn nhiễm 1 hiệu ứng trừ Aura từ Sự kiện mỗi 2 vòng (bấm kích hoạt sẵn khiên ở vòng chẵn hoặc khi cần).'
+        },
+        {
+          id: 'hs_chien_than_cup_hoc',
+          name: 'Chiến thần cúp học / Trễ giờ',
+          mode: 'active',
+          skillTitle: 'Chủ động: Bứt phá liều lĩnh',
+          skillDesc: 'Trừ 100 Aura để rút 2 thẻ; pha bứt phá thành công nhận +180 Aura.'
+        },
+        {
+          id: 'hs_chay_nhanh',
+          name: 'Chạy nhanh',
+          mode: 'active',
+          skillTitle: 'Chủ động: Nước rút phút chót',
+          skillDesc: 'Khi đang ở nhịp Hết giờ, ưu tiên hành động và nhận +90 Aura.'
+        }
+      ],
+      gv: [
+        {
+          id: 'gv_mat_lanh',
+          name: 'GVCN "mặt lạnh"',
+          mode: 'passive',
+          skillTitle: 'Nội tại: Ánh mắt răn đe',
+          skillDesc: 'Khi Học sinh mất Aura do Sự kiện, nhận +40 Aura.'
+        },
+        {
+          id: 'gv_ra_de_khet',
+          name: 'GV bộ môn "ra đề khét"',
+          mode: 'active',
+          skillTitle: 'Chủ động: Đề thi hại não',
+          skillDesc: 'Trừ 120 Aura của Học sinh hoặc khóa lượt đánh bài của Học sinh ở lượt kế tiếp.'
+        },
+        {
+          id: 'gv_giam_thi',
+          name: 'Giám thị "thần xuất quỷ nhập"',
+          mode: 'active',
+          skillTitle: 'Chủ động: Tuần tra bất ngờ',
+          skillDesc: 'Khi có vi phạm/chuyển nhịp hoặc kích hoạt, cướp +60 Aura từ Học sinh.'
+        },
+        {
+          id: 'gv_nguoi_truyen_lua',
+          name: 'GV tâm lý / "người truyền lửa"',
+          mode: 'active',
+          skillTitle: 'Chủ động: Truyền cảm hứng',
+          skillDesc: 'Khi kích hoạt đúng điều kiện Sự kiện, nhận +70 Aura.'
+        },
+        {
+          id: 'gv_the_duc',
+          name: 'GV thể dục "siêu khỏe"',
+          mode: 'active',
+          skillTitle: 'Chủ động/Nội tại: Thể lực sung mãn',
+          skillDesc: 'Không mất Aura bởi hiệu ứng mệt mỏi; cuối lượt không bị trừ Aura nhận +35 Aura.'
+        },
+        {
+          id: 'gv_hieu_truong',
+          name: 'Hiệu trưởng / Ban giám hiệu',
+          mode: 'active',
+          skillTitle: 'Chủ động: Quyền lực tối cao',
+          skillDesc: '1 lần mỗi ván, đổi ngay nhịp Sự kiện hiện tại (Giờ học ↔ Giờ ra chơi).'
+        },
+        {
+          id: 'gv_day_lo_gio',
+          name: 'GV dạy lố giờ',
+          mode: 'active',
+          skillTitle: 'Chủ động: Cướp giờ hợp pháp',
+          skillDesc: 'Cướp Giờ ra chơi, ép về Giờ học và nhận +70 Aura (hồi chiêu 2 vòng).'
+        }
+      ]
+    };
+
+    const EVENTS_POOL = [
+      {
+        id: 'ev_kt_mieng',
+        name: 'KIỂM TRA MIỆNG BẤT NGỜ',
+        phase: PHASES.HOC,
+        icon: '🎯',
+        gvBonus: 0,
+        hsBonus: -80,
+        desc: 'Trong Giờ học: Học sinh mất 80 Aura nếu không có thẻ hoặc kỹ năng ứng phó.'
+      },
+      {
+        id: 'ev_bang_den',
+        name: 'BẢNG ĐEN KÍN ĐỀ',
+        phase: PHASES.HOC,
+        icon: '🖤',
+        gvBonus: 45,
+        hsBonus: 0,
+        halveHsGain: true,
+        desc: 'Trong Giờ học này, Aura cộng cho Học sinh bị giảm một nửa; Giáo viên +45 Aura.'
+      },
+      {
+        id: 'ev_trong_tam',
+        name: 'TIẾT HỌC TRỌNG TÂM',
+        phase: PHASES.HOC,
+        icon: '✍️',
+        gvBonus: 60,
+        hsBonus: -40,
+        desc: 'Chuyển thẳng sang Giờ học! Giáo viên nhận +60 Aura; Học sinh mất 40 Aura vì áp lực bài vở.'
+      },
+      {
+        id: 'ev_san_truong',
+        name: 'SÂN TRƯỜNG NÁO NHIỆT',
+        phase: PHASES.RACHOI,
+        icon: '🎉',
+        gvBonus: 0,
+        hsBonus: 35,
+        desc: 'Giờ ra chơi náo nhiệt: Học sinh nhận thêm +35 Aura.'
+      },
+      {
+        id: 'ev_giai_lao',
+        name: 'GIẢI LAO BÙ ĐẮP',
+        phase: PHASES.RACHOI,
+        icon: '⚽',
+        gvBonus: -30,
+        hsBonus: 55,
+        desc: 'Đưa bàn chơi về Giờ ra chơi. Học sinh nhận +55 Aura; Giáo viên mất 30 Aura.'
+      },
+      {
+        id: 'ev_cuoc_dua_cantin',
+        name: 'CUỘC ĐUA CĂN-TIN PHÚT CHÓT',
+        phase: PHASES.HETGIO,
+        icon: '🏃',
+        gvBonus: 0,
+        hsBonus: 0,
+        penaltyIfNoHetGio: 35,
+        desc: 'Hết giờ! Ai không có thẻ Hành động đúng nhịp Hết giờ bị trừ 35 Aura; người có thẻ Hết giờ được ưu tiên.'
+      },
+      {
+        id: 'ev_mua_rao',
+        name: 'CƠN MƯA RÀO CUỐI GIỜ',
+        phase: 'STEAL',
+        icon: '🌧️',
+        gvBonus: 0,
+        hsBonus: -50,
+        desc: 'Mưa lớn cướp giờ ra chơi (ép về Giờ học): Học sinh mất 50 Aura.'
+      },
+      {
+        id: 'ev_noi_them_5p',
+        name: 'THẦY CÔ NÓI THÊM 5 PHÚT',
+        phase: 'STEAL',
+        icon: '🛎️',
+        gvBonus: 80,
+        hsBonus: -60,
+        desc: 'Giờ ra chơi bị cướp (ép về Giờ học): Giáo viên +80 Aura, Học sinh -60 Aura.'
+      },
+      {
+        id: 'ev_chuong_hong',
+        name: 'CHUÔNG HỎNG – ĐỔI NHỊP LIÊN HOÀN',
+        phase: 'FLIP',
+        icon: '🔄',
+        gvBonus: 0,
+        hsBonus: 0,
+        desc: 'Đảo ngược trạng thái hiện tại (Giờ học ↔ Giờ ra chơi) đầy bất ngờ!'
+      }
+    ];
+
+    const STUDENT_CARDS = [
+      { id: 'hs_chop_thoi_co', name: 'Chớp thời cơ giờ ra chơi', category: 'Hành động', reqPhase: PHASES.RACHOI, icon: '⚡', aura: 70, desc: 'Đánh trong Giờ ra chơi để nhận ngay +70 Aura.' },
+      { id: 'hs_chay_nuoc_rut', name: 'Chạy nước rút về chỗ', category: 'Hành động', reqPhase: PHASES.HETGIO, icon: '👟', aura: 55, desc: 'Đánh khi Hết giờ để nhận +55 Aura tốc độ.' },
+      { id: 'hs_gia_vo_ghi_chep', name: 'Giả vờ ghi chép chăm chỉ', category: 'Hành động', reqPhase: PHASES.HOC, icon: '📝', aura: 45, desc: 'Đánh trong Giờ học để nhận +45 Aura.' },
+      { id: 'hs_ho_hao', name: 'Hô hào cả lớp đồng thanh', category: 'Hành động', reqPhase: PHASES.RACHOI, icon: '📣', aura: 65, desc: 'Đánh trong Giờ ra chơi để nhận +65 Aura.' },
+      { id: 'hs_xung_phong', name: 'Xung phong lên bảng', category: 'Hành động', reqPhase: PHASES.HOC, icon: '🙋', aura: 60, desc: 'Trong Giờ học: nhận +60 Aura; Con nhà người ta nhận thêm +30.' },
+      { id: 'hs_chuyen_giay', name: 'Chuyền giấy nháp cứu nguy', category: 'Hành động', reqPhase: 'ANY', icon: '📄', aura: 0, desc: 'Trừ 40 Aura của Giáo viên.' },
+      { id: 'bb_chuong_lau', name: 'Chuông báo giờ lậu', category: 'Bảo bối', reqPhase: 'ANY', icon: '🛎️', aura: 0, desc: 'Ép đổi nhịp bàn chơi sang Giờ ra chơi!' },
+      { id: 'bb_nuoc_tang_luc', name: 'Bình nước tăng lực', category: 'Bảo bối', reqPhase: 'ANY', icon: '🥤', aura: 0, desc: 'Cho phép dùng lại kỹ năng chủ động trong vòng này!' },
+      { id: 'bb_quen_tap', name: 'Quên tập / Đau bụng đột xuất', category: 'Bảo bối', reqPhase: 'ANY', icon: '🤒', aura: 0, desc: 'Khóa lượt phản đòn của Giáo viên trong vòng này!' },
+      { id: 'bb_phao_cuu_sinh', name: 'Phao cứu sinh chữ đẹp', category: 'Bảo bối', reqPhase: 'ANY', icon: '🛟', aura: 40, desc: 'Bật khiên chặn 1 lần mất Aura và nhận +40 Aura.' },
+      { id: 'bb_dong_ho_cat', name: 'Đồng hồ cát tua nhanh', category: 'Bảo bối', reqPhase: 'ANY', icon: '⌛', aura: 50, desc: 'Chuyển nhịp sang Hết giờ và nhận +50 Aura.' },
+      { id: 'bb_giay_moi', name: 'Giấy mời phụ huynh / Bảng điểm vàng', category: 'Bảo bối', reqPhase: 'ANY', icon: '📨', aura: 0, desc: 'Ra chơi/Hết giờ: trừ 70 Aura của GV; Giờ học: bạn mất 30 Aura.' },
+      { id: 'bb_uu_tien_ra_choi', name: 'Thẻ ưu tiên ra chơi', category: 'Bảo bối', reqPhase: 'ANY', icon: '🎫', aura: 35, desc: 'Chặn đòn cướp giờ ra chơi trong vòng này và nhận +35 Aura.' }
+    ];
+
+    const TEACHER_CARDS = [
+      { id: 'gv_btvn', name: 'Giao bài tập về nhà "khủng"', category: 'Hành động', reqPhase: 'ANY', icon: '📕', gvGain: 0, hsDmg: 50, desc: 'Trừ 50 Aura của Học sinh (80 Aura nếu HS đang cao điểm hơn).' },
+      { id: 'gv_goi_ten', name: 'Gọi tên ngẫu nhiên', category: 'Hành động', reqPhase: PHASES.HOC, icon: '📢', gvGain: 0, hsDmg: 65, desc: 'Trong Giờ học: Học sinh mất 65 Aura.' },
+      { id: 'gv_kiem_tra_dot_xuat', name: 'Kiểm tra đột xuất 15 phút', category: 'Hành động', reqPhase: 'ANY', icon: '📝', gvGain: 35, hsDmg: 75, desc: 'Học sinh mất 75 Aura; Giáo viên nhận +35 Aura.' },
+      { id: 'gv_keo_dai', name: 'Kéo dài ý giảng cuối tiết', category: 'Hành động', reqPhase: PHASES.HETGIO, icon: '⏳', gvGain: 55, hsDmg: 0, forcePhase: PHASES.HOC, desc: 'Ở Hết giờ: Giáo viên +55 Aura và kéo về Giờ học.' },
+      { id: 'gv_siet_ky_luat', name: 'Siết chặt kỷ luật lớp', category: 'Hành động', reqPhase: PHASES.HOC, icon: '📏', gvGain: 60, hsDmg: 0, blockHsRecess: true, desc: 'Trong Giờ học: GV +60 Aura, chặn thẻ ăn điểm Giờ ra chơi của HS.' },
+      { id: 'gv_tong_ket', name: 'Tổng kết điểm danh / Sổ đầu bài', category: 'Hành động', reqPhase: 'ANY', icon: '📒', gvGain: 0, hsDmg: 60, desc: 'Nếu HS vừa nhận >70 Aura ở lượt trước, trừ 60 Aura của HS.' },
+      { id: 'gv_cuop_gio', name: 'Cướp giờ ra chơi', category: 'Bảo bối', reqPhase: PHASES.RACHOI, icon: '🚫', gvGain: 70, hsDmg: 60, forcePhase: PHASES.HOC, desc: 'Biến Giờ ra chơi thành Giờ học! GV +70 Aura, HS -60 Aura.' },
+      { id: 'bb_kinh_xuyen_tuong', name: 'Cặp kính nhìn xuyên tường', category: 'Bảo bối', reqPhase: 'ANY', icon: '🥽', gvGain: 50, hsDmg: 0, lockHsNext: true, desc: 'Khóa lượt đánh bài kế tiếp của Học sinh và GV nhận +50 Aura.' }
+    ];
+
+    const TARGET_AURA = 1000;
+    let playerSide = 'hs';
+    let playerChar = CHARACTERS_BY_FACTION.hs[5];
+    let opponentChar = CHARACTERS_BY_FACTION.gv[6];
+    let state = null;
+
+    function cloneCard(t) {
+      return { ...t, uid: Math.random().toString(36).slice(2, 9) };
+    }
+
+    function drawStudentCard() {
+      return cloneCard(STUDENT_CARDS[Math.floor(Math.random() * STUDENT_CARDS.length)]);
+    }
+
+    function drawTeacherCard() {
+      return cloneCard(TEACHER_CARDS[Math.floor(Math.random() * TEACHER_CARDS.length)]);
+    }
+
+    // Character selection modal controls
+    function openCharacterSelect() {
+      document.getElementById('factionChoices').classList.remove('hidden');
+      document.getElementById('characterPicker').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    function chooseFaction(side) {
+      playerSide = side;
+      document.getElementById('factionChoices').classList.add('hidden');
+      document.getElementById('characterPicker').classList.remove('hidden');
+      document.getElementById('characterHeading').textContent = side === 'hs'
+        ? '🏃 Chọn nhân vật Phe Học Sinh'
+        : '👨‍🏫 Chọn nhân vật Phe Giáo Viên';
+
+      const list = document.getElementById('characterChoices');
+      list.innerHTML = '';
+      CHARACTERS_BY_FACTION[side].forEach((charObj, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left rounded-xl border border-slate-700 bg-slate-800/90 hover:border-amber-400 hover:bg-slate-700/90 p-3 transition cursor-pointer';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-sm text-white">${idx + 1}. ${charObj.name}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              charObj.mode === 'passive' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'
+            }">${charObj.mode === 'passive' ? 'NỘI TẠI' : 'CHỦ ĐỘNG'}</span>
+          </div>
+          <div class="text-[11px] font-semibold text-amber-200/90 mt-1">${charObj.skillTitle}</div>
+          <div class="text-xs text-slate-300 mt-0.5 leading-snug">${charObj.skillDesc}</div>
+        `;
+        btn.onclick = () => selectCharacter(charObj);
+        list.appendChild(btn);
+      });
+    }
+
+    function backToFaction() {
+      document.getElementById('characterPicker').classList.add('hidden');
+      document.getElementById('factionChoices').classList.remove('hidden');
+    }
+
+    function selectCharacter(charObj) {
+      playerChar = charObj;
+      const oppSide = playerSide === 'hs' ? 'gv' : 'hs';
+      const pool = CHARACTERS_BY_FACTION[oppSide];
+      opponentChar = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      syncCharacterLabels();
+      resetGame(false);
+    }
+
+    function getStudentChar() {
+      return playerSide === 'hs' ? playerChar : opponentChar;
+    }
+
+    function getTeacherChar() {
+      return playerSide === 'gv' ? playerChar : opponentChar;
+    }
+
+    function syncCharacterLabels() {
+      const hsC = getStudentChar();
+      const gvC = getTeacherChar();
+
+      document.getElementById('hsRoleLabel').textContent = playerSide === 'hs' ? 'PHE HỌC SINH (BẠN)' : 'PHE HỌC SINH (AI)';
+      document.getElementById('gvRoleLabel').textContent = playerSide === 'gv' ? 'PHE GIÁO VIÊN (BẠN)' : 'PHE GIÁO VIÊN (AI)';
+      document.getElementById('hsCharName').textContent = hsC.name;
+      document.getElementById('gvCharName').textContent = gvC.name;
+      document.getElementById('handHeaderLabel').textContent = playerSide === 'hs'
+        ? `🖐️ TAY BÀI CỦA BẠN (${playerChar.name} - Học sinh):`
+        : `🖐️ TAY BÀI CỦA BẠN (${playerChar.name} - Giáo viên):`;
+
+      document.getElementById('skillButtonTitle').textContent = `Kỹ năng: ${playerChar.name.toUpperCase()}`;
+      document.getElementById('skillButtonDesc').textContent = playerChar.skillDesc;
+    }
+
+    // 4. CORE GAME STATE & LOGGING
+    function addLog(htmlMsg, type = 'system') {
+      const logBox = document.getElementById('battleLog');
+      if (!logBox) return;
+      const item = document.createElement('div');
+      let borderClass = 'border-slate-600 bg-slate-800/65 text-slate-200';
+      if (type === 'hs') borderClass = 'border-blue-400 bg-blue-950/45 text-blue-100';
+      if (type === 'gv') borderClass = 'border-rose-400 bg-rose-950/45 text-rose-100';
+      if (type === 'event') borderClass = 'border-amber-400 bg-amber-950/45 text-amber-100';
+
+      item.className = `p-2 rounded-xl border-l-4 ${borderClass} leading-snug`;
+      item.innerHTML = htmlMsg;
+      logBox.appendChild(item);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function modifyAura(who, delta, reason = '') {
+      if (!state || !delta) return;
+      let amount = delta;
+      const why = String(reason || '');
+      const hsC = getStudentChar();
+      const gvC = getTeacherChar();
+
+      if (!state._auraGuard) {
+        if (who === 'hs' && amount > 0 && state.currentEvent && state.currentEvent.halveHsGain && state.phase === PHASES.HOC) {
+          amount = Math.floor(amount / 2);
+          addLog(`🖤 <em>Bảng đen kín đề</em> giảm một nửa điểm cộng của Học sinh (còn +${amount} Aura).`, 'event');
+        }
+
+        if (who === 'hs' && amount < 0) {
+          if (hsC.id === 'hs_can_bo_lop' && /sự kiện/i.test(why) && state.hsEventShieldReady) {
+            state.hsEventShieldReady = false;
+            addLog(`🛡️ <strong>${hsC.name}</strong> miễn nhiễm hiệu ứng trừ Aura từ Sự kiện!`, 'hs');
+            return;
+          }
+          if (hsC.id === 'hs_trum_phao' && !state.hsPhaoUsedRound) {
+            state.hsPhaoUsedRound = true;
+            addLog(`📚 <strong>${hsC.name}</strong> biến đòn trừ Aura đầu vòng thành <strong>+30 Aura</strong>!`, 'hs');
+            modifyAura('hs', 30, 'Trùm phao phản đòn');
+            return;
+          }
+        }
+
+        if (who === 'gv' && amount < 0 && gvC.id === 'gv_the_duc' && /mệt|mất sức/i.test(why)) {
+          addLog(`💪 <strong>${gvC.name}</strong> không mất Aura do hiệu ứng mệt mỏi!`, 'gv');
+          return;
+        }
+      }
+
+      if (who === 'hs') {
+        if (amount < 0 && state.hsShieldActive) {
+          state.hsShieldActive = false;
+          addLog(`🛟 Khiên bảo vệ chặn đứng ${Math.abs(amount)} sát thương Aura từ "${why}"!`, 'hs');
+          return;
+        }
+        state.hsAura = Math.max(0, state.hsAura + amount);
+        if (amount < 0) {
+          state.hsLastLoss = Math.abs(amount);
+          if (state.hsSleepingThisRound) {
+            state.hsAura = Math.max(0, state.hsAura - 30);
+            addLog(`😴 <strong>Thánh ngủ gật</strong> bị đánh thức khi đang ngủ: mất thêm <strong>-30 Aura</strong>!`, 'hs');
+          }
+        } else if (amount > 0) {
+          state.hsLastGain = amount;
+        }
+
+        spawnFloatingDelta('hsDeltaAnchor', amount);
+        const barEl = document.getElementById('hsBarContainer');
+        barEl.classList.remove('aura-bar-hit', 'aura-bar-heal');
+        void barEl.offsetWidth;
+        barEl.classList.add(amount > 0 ? 'aura-bar-heal' : 'aura-bar-hit');
+        if (amount > 0) playSfx('gain');
+        else {
+          playSfx('damage');
+          if (Math.abs(amount) >= 45) triggerScreenShake(false);
+        }
+
+        if (!state._auraGuard && amount < 0 && /sự kiện/i.test(why) && gvC.id === 'gv_mat_lanh') {
+          state._auraGuard = true;
+          modifyAura('gv', 40, 'GVCN mặt lạnh');
+          state._auraGuard = false;
+          addLog(`🧊 <strong>${gvC.name}</strong> nhận <strong>+40 Aura</strong> vì Học sinh mất điểm do Sự kiện!`, 'gv');
+        }
+
+        if (!state._auraGuard && amount > 0 && hsC.id === 'hs_con_nha_nguoi_ta' && /sự kiện|tình huống/i.test(why) && !/con nhà người ta/i.test(why)) {
+          state._auraGuard = true;
+          modifyAura('hs', 50, 'Con nhà người ta');
+          state._auraGuard = false;
+          addLog(`🌟 <strong>${hsC.name}</strong> nhận thêm <strong>+50 Aura</strong> nhờ xử lý tình huống chuẩn chỉnh!`, 'hs');
+        }
+      } else {
+        state.gvAura = Math.max(0, state.gvAura + amount);
+        if (amount < 0) state.gvLostThisRound = true;
+        spawnFloatingDelta('gvDeltaAnchor', amount);
+        const barEl = document.getElementById('gvBarContainer');
+        barEl.classList.remove('aura-bar-hit', 'aura-bar-heal');
+        void barEl.offsetWidth;
+        barEl.classList.add(amount > 0 ? 'aura-bar-heal' : 'aura-bar-hit');
+        if (amount > 0) playSfx('gain');
+        else playSfx('damage');
+
+        if (!state._auraGuard && amount < 0 && hsC.id === 'hs_cay_hai') {
+          state._auraGuard = true;
+          modifyAura('hs', 30, 'Cây hài của lớp');
+          state._auraGuard = false;
+          addLog(`😂 <strong>${hsC.name}</strong> nhận ké <strong>+30 Aura</strong> khi Giáo viên mất Aura!`, 'hs');
+        }
+      }
+    }
+
+    function spawnFloatingDelta(anchorId, delta) {
+      const anchor = document.getElementById(anchorId);
+      if (!anchor) return;
+      const el = document.createElement('div');
+      const isPos = delta > 0;
+      el.className = `floating-delta px-3 py-1 rounded-full font-black text-sm sm:text-base shadow-xl border ${
+        isPos ? 'bg-emerald-400 text-slate-950 border-emerald-200' : 'bg-rose-600 text-white border-rose-300'
+      }`;
+      el.textContent = isPos ? `+${delta} AURA!` : `${delta} AURA!`;
+      anchor.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    function resetGame(isRound8 = false) {
+      syncCharacterLabels();
+      document.getElementById('endGameModal').classList.add('hidden');
+      document.getElementById('endGameModal').classList.remove('flex');
+      document.getElementById('battleLog').innerHTML = '';
+
+      state = {
+        round: isRound8 ? 8 : 1,
+        phase: isRound8 ? PHASES.HETGIO : PHASES.HOC,
+        hsAura: isRound8 ? 495 : 100,
+        gvAura: isRound8 ? 595 : 100,
+        cardsPlayedThisRound: 0,
+        maxCardsPerRound: 2,
+        currentEvent: null,
+        hsHand: [],
+        gvHand: [],
+        hsLastPlayed: null,
+        gvLastPlayed: null,
+        isGameOver: false,
+        aiThinking: false,
+        // Character & round flags
+        hsSkillUsedRound: false,
+        gvSkillUsedRound: false,
+        gvSkillCooldown: 0,
+        principalUsedMatch: false,
+        hsPhaoUsedRound: false,
+        hsEventShieldReady: false,
+        hsSleepingThisRound: false,
+        hsSkipNextTurn: false,
+        gvStunnedThisRound: false,
+        hsRecessBlocked: false,
+        recessProtected: false,
+        hsShieldActive: false,
+        gvLostThisRound: false,
+        hsLastGain: 0,
+        hsLastLoss: 0,
+        _auraGuard: false
+      };
+
+      for (let i = 0; i < 5; i++) state.hsHand.push(drawStudentCard());
+      for (let i = 0; i < 4; i++) state.gvHand.push(drawTeacherCard());
+
+      if (isRound8) {
+        state.hsHand = [
+          cloneCard(STUDENT_CARDS.find(c => c.id === 'bb_nuoc_tang_luc')),
+          cloneCard(STUDENT_CARDS.find(c => c.id === 'bb_phao_cuu_sinh')),
+          cloneCard(STUDENT_CARDS.find(c => c.id === 'bb_dong_ho_cat')),
+          cloneCard(STUDENT_CARDS.find(c => c.id === 'hs_chuyen_giay')),
+          cloneCard(STUDENT_CARDS.find(c => c.id === 'bb_uu_tien_ra_choi'))
+        ];
+        state.currentEvent = EVENTS_POOL.find(e => e.id === 'ev_cuoc_dua_cantin');
+        state.phase = PHASES.HETGIO;
+        playSfx('event');
+        triggerEventBanner(state.currentEvent.name, state.phase, state.phase);
+        renderEventBox(state.currentEvent);
+        resetPlayedSlots();
+        addLog('⚡ Đã tải kịch bản Vòng 8: HS (495 Aura) vs GV (595 Aura) ở nhịp HẾT GIỜ!', 'system');
+        updateUI();
+        return;
+      }
+
+      playSfx('restart');
+      spawnParticles(window.innerWidth / 2, 140, ['#34d399', '#38bdf8', '#fde047'], 28, 1.1);
+      addLog(`🔄 Bắt đầu ván mới từ Vòng 1! Bạn (${playerChar.name}) vs AI (${opponentChar.name}) — Đích: 1000 Aura.`, 'system');
+      startNewRound(true);
+    }
+
+    function startRound8Preset() {
+      resetGame(true);
+    }
+
+    // 5. ROUND & EVENT ENGINE
+    function startNewRound(isFirstRound = false) {
+      if (!state || state.isGameOver) return;
+      if (!isFirstRound) state.round += 1;
+
+      state.cardsPlayedThisRound = 0;
+      state.hsSkillUsedRound = false;
+      state.gvSkillUsedRound = false;
+      state.hsPhaoUsedRound = false;
+      state.hsSleepingThisRound = false;
+      state.gvStunnedThisRound = false;
+      state.hsRecessBlocked = false;
+      state.recessProtected = false;
+      state.gvLostThisRound = false;
+      if (state.round % 2 === 0) state.hsEventShieldReady = true;
+      if (state.gvSkillCooldown > 0) state.gvSkillCooldown -= 1;
+
+      const ev = EVENTS_POOL[Math.floor(Math.random() * EVENTS_POOL.length)];
+      state.currentEvent = ev;
+
+      if (ev.phase === 'FLIP') {
+        state.phase = state.phase === PHASES.HOC ? PHASES.RACHOI : PHASES.HOC;
+      } else if (ev.phase === 'STEAL') {
+        state.phase = PHASES.HOC;
+      } else {
+        state.phase = ev.phase;
+      }
+
+      playSfx('event');
+      triggerEventBanner(ev.name, state.phase, state.phase);
+      renderEventBox(ev);
+      resetPlayedSlots();
+      addLog(`🔔 <strong>VÒNG ${state.round}</strong> — Sự kiện: <span class="text-amber-300 font-bold">${ev.name}</span> (${state.phase})`, 'event');
+
+      if (ev.hsBonus !== 0) modifyAura('hs', ev.hsBonus, 'Sự kiện');
+      if (ev.gvBonus !== 0) modifyAura('gv', ev.gvBonus, 'Sự kiện');
+
+      if (ev.penaltyIfNoHetGio) {
+        const hsHas = state.hsHand.some(c => c.reqPhase === PHASES.HETGIO);
+        const gvHas = state.gvHand.some(c => c.reqPhase === PHASES.HETGIO);
+        if (!hsHas) modifyAura('hs', -ev.penaltyIfNoHetGio, 'Sự kiện thiếu thẻ Hết giờ');
+        else addLog('👟 Phe Học sinh có thẻ Hết giờ nên tránh bị trừ 35 Aura!', 'hs');
+
+        if (!gvHas) modifyAura('gv', -ev.penaltyIfNoHetGio, 'Sự kiện thiếu thẻ Hết giờ');
+        else addLog('👨‍🏫 Phe Giáo viên có thẻ Hết giờ nên tránh bị trừ 35 Aura!', 'gv');
+      }
+
+      // Passive/auto character reactions to event
+      const hsC = getStudentChar();
+      const gvC = getTeacherChar();
+
+      if (hsC.id === 'hs_chay_nhanh' && (state.phase === PHASES.HETGIO || ev.phase === 'STEAL')) {
+        if (state.phase === PHASES.HETGIO) {
+          modifyAura('hs', 90, 'Chạy nhanh - Hết giờ');
+          addLog(`🏃 <strong>${hsC.name}</strong> bứt tốc trong nhịp Hết giờ: nhận <strong>+90 Aura</strong>!`, 'hs');
+        }
+      }
+
+      if (gvC.id === 'gv_giam_thi' && (ev.phase === 'FLIP' || ev.phase === 'STEAL' || /kiểm tra/i.test(ev.name))) {
+        const steal = Math.min(60, state.hsAura);
+        if (steal > 0) {
+          modifyAura('hs', -steal, 'Giám thị tuần tra');
+          modifyAura('gv', steal, 'Giám thị tuần tra');
+          addLog(`🕵️ <strong>${gvC.name}</strong> phát hiện biến động nhịp và cướp <strong>${steal} Aura</strong> từ Học sinh!`, 'gv');
+        }
+      }
+
+      // AI Principal option on adverse event
+      if (playerSide === 'hs' && gvC.id === 'gv_hieu_truong' && !state.principalUsedMatch && state.phase === PHASES.HOC && state.gvAura > state.hsAura) {
+        state.principalUsedMatch = true;
+        state.phase = PHASES.RACHOI;
+        addLog(`🏫 <strong>${gvC.name} (AI)</strong> dùng quyền đặc biệt 1 lần/ván đổi nhịp thành <strong>GIỜ RA CHƠI</strong>!`, 'gv');
+      }
+
+      if (playerSide === 'hs' && state.hsSkipNextTurn) {
+        state.hsSkipNextTurn = false;
+        addLog('⛔ Bạn đang bị khóa lượt ở vòng này do kỹ năng đối thủ!', 'system');
+        updateUI();
+        checkWinCondition();
+        setTimeout(() => endPlayerTurn(), 700);
+        return;
+      }
+
+      updateUI();
+      checkWinCondition();
+    }
+
+    // 6. CHARACTER ACTIVE SKILLS (14 CHARACTERS)
+    function activatePlayerSkill() {
+      if (!state || state.isGameOver || state.aiThinking) return;
+      if (state.hsSleepingThisRound && playerSide === 'hs') {
+        addLog('😴 Bạn đang ngủ dưỡng sức ở vòng này.', 'system');
+        return;
+      }
+
+      if (playerSide === 'hs') {
+        runStudentSkill(true);
+      } else {
+        runTeacherSkill(true);
+      }
+      updateUI();
+      checkWinCondition();
+    }
+
+    function runStudentSkill(isHuman) {
+      const hsC = getStudentChar();
+      if (hsC.mode === 'passive') {
+        addLog(`✨ <strong>${hsC.name}</strong> sở hữu kỹ năng nội tại (${hsC.skillDesc}) — tự động kích hoạt khi đủ điều kiện!`, 'hs');
+        return;
+      }
+      if (state.hsSkillUsedRound) {
+        addLog(`⚠️ Kỹ năng của <strong>${hsC.name}</strong> đã dùng trong vòng này.`, 'system');
+        return;
+      }
+
+      if (hsC.id === 'hs_chien_than_cup_hoc') {
+        if (state.hsAura < 100) {
+          addLog('⚠️ Cần tối thiểu 100 Aura để kích hoạt <strong>Chiến thần cúp học</strong>!', 'system');
+          return;
+        }
+        playSfx('skill');
+        triggerSkillShockwave('student');
+        triggerScreenShake(true);
+        state.hsSkillUsedRound = true;
+        modifyAura('hs', -100, 'Chiến thần cúp học');
+        state.hsHand.push(drawStudentCard(), drawStudentCard());
+        modifyAura('hs', 180, 'Bứt phá Chiến thần');
+        addLog(`⚡ <strong>${hsC.name}</strong> trả 100 Aura, rút 2 lá bài và bứt phá nhận <strong>+180 Aura</strong>!`, 'hs');
+      } else if (hsC.id === 'hs_thanh_ngu_gat') {
+        playSfx('skill');
+        triggerSkillShockwave('student');
+        state.hsSkillUsedRound = true;
+        state.hsSleepingThisRound = true;
+        modifyAura('hs', 40, 'Thánh ngủ gật');
+        addLog(`😴 <strong>${hsC.name}</strong> bỏ qua hành động vòng này để hồi <strong>+40 Aura</strong>!`, 'hs');
+      } else if (hsC.id === 'hs_can_bo_lop') {
+        playSfx('skill');
+        triggerSkillShockwave('student');
+        state.hsSkillUsedRound = true;
+        state.hsEventShieldReady = true;
+        addLog(`🛡️ <strong>${hsC.name}</strong> kích hoạt lá chắn miễn nhiễm 1 hiệu ứng trừ Aura từ Sự kiện!`, 'hs');
+      } else if (hsC.id === 'hs_chay_nhanh') {
+        if (state.phase !== PHASES.HETGIO) {
+          addLog('🏃 <strong>Chạy nhanh</strong> chỉ dùng kỹ năng chủ động khi đang ở nhịp <strong>HẾT GIỜ</strong>!', 'system');
+          return;
+        }
+        playSfx('skill');
+        triggerSkillShockwave('student');
+        state.hsSkillUsedRound = true;
+        modifyAura('hs', 90, 'Chạy nhanh');
+        addLog(`🏁 <strong>${hsC.name}</strong> bứt tốc đúng nhịp Hết giờ và nhận <strong>+90 Aura</strong>!`, 'hs');
+      }
+    }
+
+    function runTeacherSkill(isHuman) {
+      const gvC = getTeacherChar();
+      if (gvC.mode === 'passive') {
+        addLog(`✨ <strong>${gvC.name}</strong> sở hữu kỹ năng nội tại (${gvC.skillDesc}) — tự động kích hoạt khi Học sinh mất Aura do Sự kiện!`, 'gv');
+        return;
+      }
+
+      if (gvC.id === 'gv_hieu_truong') {
+        if (state.principalUsedMatch) {
+          addLog('🏫 Quyền đổi nhịp của <strong>Hiệu trưởng</strong> chỉ dùng 1 lần mỗi ván!', 'system');
+          return;
+        }
+        playSfx('skill');
+        triggerSkillShockwave('teacher');
+        state.principalUsedMatch = true;
+        state.phase = state.phase === PHASES.HOC ? PHASES.RACHOI : PHASES.HOC;
+        triggerEventBanner('QUYỀN LỰC HIỆU TRƯỞNG', state.phase, state.phase);
+        addLog(`🏫 <strong>${gvC.name}</strong> đổi nhịp bàn chơi sang <strong>${state.phase}</strong>!`, 'gv');
+        return;
+      }
+
+      if (state.gvSkillUsedRound) {
+        addLog(`⚠️ Kỹ năng của <strong>${gvC.name}</strong> đã dùng trong vòng này.`, 'system');
+        return;
+      }
+
+      if (gvC.id === 'gv_day_lo_gio') {
+        if (state.gvSkillCooldown > 0) {
+          addLog(`⏳ <strong>GV dạy lố giờ</strong> đang hồi chiêu (${state.gvSkillCooldown} vòng).`, 'system');
+          return;
+        }
+        if (state.phase !== PHASES.RACHOI && state.phase !== PHASES.HETGIO) {
+          addLog('⏰ <strong>Cướp giờ hợp pháp</strong> hiệu quả nhất khi đang ở Giờ ra chơi hoặc Hết giờ!', 'system');
+          return;
+        }
+        if (state.recessProtected) {
+          addLog('🎫 <em>Thẻ ưu tiên ra chơi</em> đã chặn đòn cướp giờ!', 'hs');
+          return;
+        }
+        playSfx('skill');
+        triggerSkillShockwave('teacher');
+        triggerScreenShake(true);
+        state.gvSkillUsedRound = true;
+        state.gvSkillCooldown = 2;
+        state.phase = PHASES.HOC;
+        modifyAura('gv', 70, 'Cướp giờ hợp pháp');
+        modifyAura('hs', -50, 'Bị dạy lố giờ');
+        addLog(`⏰ <strong>${gvC.name}</strong> cướp giờ, ép về <strong>GIỜ HỌC</strong>: GV +70 Aura, HS -50 Aura!`, 'gv');
+      } else if (gvC.id === 'gv_ra_de_khet') {
+        playSfx('skill');
+        triggerSkillShockwave('teacher');
+        triggerScreenShake(true);
+        state.gvSkillUsedRound = true;
+        const subtractAura = isHuman ? confirm('OK = Trừ 120 Aura của Học sinh\nCancel = Khóa lượt kế tiếp của Học sinh') : true;
+        if (subtractAura) {
+          modifyAura('hs', -120, 'GV bộ môn ra đề khét');
+          addLog(`📝 <strong>${gvC.name}</strong> tung đề khó trừ <strong>-120 Aura</strong> của Học sinh!`, 'gv');
+        } else {
+          state.hsSkipNextTurn = true;
+          addLog(`📝 <strong>${gvC.name}</strong> khóa lượt kế tiếp của Học sinh!`, 'gv');
+        }
+      } else if (gvC.id === 'gv_giam_thi') {
+        playSfx('skill');
+        triggerSkillShockwave('teacher');
+        state.gvSkillUsedRound = true;
+        const steal = Math.min(60, state.hsAura);
+        modifyAura('hs', -steal, 'Giám thị');
+        modifyAura('gv', steal, 'Giám thị');
+        addLog(`🕵️ <strong>${gvC.name}</strong> cướp <strong>${steal} Aura</strong> từ Học sinh!`, 'gv');
+      } else if (gvC.id === 'gv_nguoi_truyen_lua') {
+        playSfx('skill');
+        triggerSkillShockwave('teacher');
+        state.gvSkillUsedRound = true;
+        modifyAura('gv', 70, 'Người truyền lửa');
+        addLog(`🔥 <strong>${gvC.name}</strong> truyền lửa đúng nhịp và nhận <strong>+70 Aura</strong>!`, 'gv');
+      } else if (gvC.id === 'gv_the_duc') {
+        playSfx('skill');
+        triggerSkillShockwave('teacher');
+        state.gvSkillUsedRound = true;
+        if (!state.gvLostThisRound) {
+          modifyAura('gv', 35, 'GV thể dục');
+          addLog(`💪 <strong>${gvC.name}</strong> sung sức nhận <strong>+35 Aura</strong>!`, 'gv');
+        } else {
+          addLog(`💪 <strong>${gvC.name}</strong> đã mất Aura ở vòng này nên chưa nhận thêm +35 Aura.`, 'gv');
+        }
+      }
+    }
+
+    // 7. CARD PLAYING & TURN FLOW
+    function playCardFromHand(uid, eventObj) {
+      if (!state || state.isGameOver || state.aiThinking) return;
+      if (playerSide === 'hs' && state.hsSleepingThisRound) {
+        addLog('😴 Bạn đang ngủ dưỡng sức ở vòng này, hãy bấm "Qua lượt".', 'system');
+        return;
+      }
+      if (state.cardsPlayedThisRound >= state.maxCardsPerRound) {
+        addLog('⚠️ Bạn đã đánh tối đa 2 lá bài trong vòng này!', 'system');
+        return;
+      }
+
+      if (playerSide === 'hs') {
+        const idx = state.hsHand.findIndex(c => c.uid === uid);
+        if (idx === -1) return;
+        const card = state.hsHand.splice(idx, 1)[0];
+        state.cardsPlayedThisRound += 1;
+        state.hsLastPlayed = card;
+
+        const slotRect = document.getElementById('hsPlayedSlot').getBoundingClientRect();
+        const bx = eventObj && eventObj.clientX ? eventObj.clientX : slotRect.left + slotRect.width / 2;
+        const by = eventObj && eventObj.clientY ? eventObj.clientY : slotRect.top + slotRect.height / 2;
+        spawnParticles(bx, by, card.category === 'Bảo bối' ? ['#fbbf24', '#f59e0b', '#fef08a'] : ['#34d399', '#38bdf8', '#a7f3d0'], 24, 1.05);
+
+        playSfx('card');
+        renderPlayedSlot('hs', card);
+        addLog(`🃏 Bạn đánh: <strong class="text-blue-300">[${card.category}] ${card.name}</strong>`, 'hs');
+        resolveStudentCard(card);
+
+        while (state.hsHand.length < 5) state.hsHand.push(drawStudentCard());
+      } else {
+        const idx = state.gvHand.findIndex(c => c.uid === uid);
+        if (idx === -1) return;
+        const card = state.gvHand.splice(idx, 1)[0];
+        state.cardsPlayedThisRound += 1;
+        state.gvLastPlayed = card;
+
+        const slotRect = document.getElementById('gvPlayedSlot').getBoundingClientRect();
+        const bx = eventObj && eventObj.clientX ? eventObj.clientX : slotRect.left + slotRect.width / 2;
+        const by = eventObj && eventObj.clientY ? eventObj.clientY : slotRect.top + slotRect.height / 2;
+        spawnParticles(bx, by, ['#fb7185', '#ef4444', '#f97316'], 24, 1.05);
+
+        playSfx('card');
+        renderPlayedSlot('gv', card);
+        addLog(`🃏 Bạn đánh: <strong class="text-rose-300">[${card.category}] ${card.name}</strong>`, 'gv');
+        resolveTeacherCard(card);
+
+        while (state.gvHand.length < 4) state.gvHand.push(drawTeacherCard());
+      }
+
+      updateUI();
+      if (checkWinCondition()) return;
+
+      if (state.cardsPlayedThisRound >= state.maxCardsPerRound) {
+        setTimeout(() => endPlayerTurn(), 650);
+      }
+    }
+
+    function resolveStudentCard(card) {
+      const hsC = getStudentChar();
+      if (card.id === 'bb_chuong_lau') {
+        state.phase = PHASES.RACHOI;
+        triggerEventBanner('CHUÔNG BÁO GIỜ LẬU!', PHASES.RACHOI, PHASES.RACHOI);
+        addLog('🛎️ Ép chuyển nhịp bàn chơi sang <strong>GIỜ RA CHƠI</strong>!', 'hs');
+      } else if (card.id === 'bb_nuoc_tang_luc') {
+        state.hsSkillUsedRound = false;
+        playSfx('skill');
+        addLog('🥤 Hồi lại kỹ năng chủ động trong vòng này!', 'hs');
+      } else if (card.id === 'bb_quen_tap') {
+        state.gvStunnedThisRound = true;
+        addLog('🤒 Khóa lượt phản đòn của Giáo viên trong vòng này!', 'hs');
+      } else if (card.id === 'bb_phao_cuu_sinh') {
+        state.hsShieldActive = true;
+        modifyAura('hs', 40, card.name);
+      } else if (card.id === 'bb_dong_ho_cat') {
+        state.phase = PHASES.HETGIO;
+        modifyAura('hs', 50, card.name);
+      } else if (card.id === 'bb_giay_moi') {
+        if (state.phase === PHASES.RACHOI || state.phase === PHASES.HETGIO) {
+          modifyAura('gv', -70, card.name);
+        } else {
+          modifyAura('hs', -30, 'Giấy mời phụ huynh sai nhịp');
+        }
+      } else if (card.id === 'bb_uu_tien_ra_choi') {
+        state.recessProtected = true;
+        modifyAura('hs', 35, card.name);
+      } else if (card.id === 'hs_chuyen_giay') {
+        modifyAura('gv', -40, card.name);
+      } else {
+        if (card.reqPhase === 'ANY' || card.reqPhase === state.phase) {
+          if (state.hsRecessBlocked && card.reqPhase === PHASES.RACHOI) {
+            addLog(`📏 <em>Siết chặt kỷ luật lớp</em> chặn điểm từ thẻ Giờ ra chơi!`, 'gv');
+            return;
+          }
+          let gain = card.aura || 0;
+          if (card.id === 'hs_xung_phong' && hsC.id === 'hs_con_nha_nguoi_ta') {
+            gain += 30;
+          }
+          modifyAura('hs', gain, card.name);
+        } else {
+          addLog(`⚠️ Lệch nhịp! "${card.name}" cần ${card.reqPhase} (hiện tại: ${state.phase}).`, 'system');
+        }
+      }
+    }
+
+    function resolveTeacherCard(card) {
+      if (card.id === 'bb_kinh_xuyen_tuong') {
+        state.hsSkipNextTurn = true;
+        modifyAura('gv', 50, card.name);
+        addLog('🥽 Khóa lượt kế tiếp của Học sinh và GV nhận +50 Aura!', 'gv');
+        return;
+      }
+
+      if (card.reqPhase !== 'ANY' && card.reqPhase !== state.phase) {
+        addLog(`⚠️ Lệch nhịp! "${card.name}" cần ${card.reqPhase} (hiện tại: ${state.phase}).`, 'system');
+        return;
+      }
+
+      if (card.id === 'gv_cuop_gio') {
+        if (state.recessProtected) {
+          addLog('🎫 <em>Thẻ ưu tiên ra chơi</em> chặn đứng đòn <strong>Cướp giờ ra chơi</strong>!', 'hs');
+          return;
+        }
+        state.phase = PHASES.HOC;
+        modifyAura('gv', 70, card.name);
+        modifyAura('hs', -60, card.name);
+        return;
+      }
+
+      if (card.id === 'gv_tong_ket' && state.hsLastGain <= 70) {
+        addLog('📒 Học sinh chưa vượt mốc +70 Aura ở lần cộng gần nhất nên không bị trừ 60 Aura.', 'gv');
+        return;
+      }
+
+      if (card.gvGain) modifyAura('gv', card.gvGain, card.name);
+      if (card.hsDmg) {
+        let dmg = card.hsDmg;
+        if (card.id === 'gv_btvn' && state.hsAura > state.gvAura) dmg = 80;
+        modifyAura('hs', -dmg, card.name);
+      }
+      if (card.blockHsRecess) {
+        state.hsRecessBlocked = true;
+        addLog('📏 Đã bật hiệu ứng chặn thẻ ăn điểm Giờ ra chơi của Học sinh trong vòng này!', 'gv');
+      }
+      if (card.forcePhase) {
+        state.phase = card.forcePhase;
+        addLog(`📚 Nhịp bàn chơi bị kéo về <strong>${state.phase}</strong>!`, 'gv');
+      }
+    }
+
+    function endPlayerTurn() {
+      if (!state || state.isGameOver || state.aiThinking) return;
+      state.aiThinking = true;
+      updateUI();
+
+      setTimeout(() => {
+        if (playerSide === 'hs') runAiTeacherTurn();
+        else runAiStudentTurn();
+
+        state.aiThinking = false;
+        updateUI();
+        if (!checkWinCondition()) {
+          setTimeout(() => startNewRound(false), 1000);
+        }
+      }, 650);
+    }
+
+    function runAiTeacherTurn() {
+      if (state.gvStunnedThisRound) {
+        addLog('🚫 Giáo viên AI bị khóa lượt trong vòng này!', 'gv');
+        return;
+      }
+
+      const gvC = getTeacherChar();
+      if (!state.gvSkillUsedRound && gvC.mode === 'active' && gvC.id !== 'gv_hieu_truong') {
+        if (gvC.id === 'gv_day_lo_gio' && state.gvSkillCooldown === 0 && (state.phase === PHASES.RACHOI || state.phase === PHASES.HETGIO) && !state.recessProtected) {
+          state.gvSkillUsedRound = true;
+          state.gvSkillCooldown = 2;
+          state.phase = PHASES.HOC;
+          triggerSkillShockwave('teacher');
+          modifyAura('gv', 70, 'GV dạy lố giờ AI');
+          modifyAura('hs', -50, 'GV dạy lố giờ AI');
+          addLog(`⏰ <strong>${gvC.name} (AI)</strong> cướp giờ, ép về <strong>GIỜ HỌC</strong>!`, 'gv');
+        } else if (gvC.id === 'gv_ra_de_khet') {
+          state.gvSkillUsedRound = true;
+          triggerSkillShockwave('teacher');
+          modifyAura('hs', -120, 'GV ra đề khét AI');
+          addLog(`📝 <strong>${gvC.name} (AI)</strong> trừ <strong>-120 Aura</strong> của bạn!`, 'gv');
+        } else if (gvC.id === 'gv_giam_thi') {
+          state.gvSkillUsedRound = true;
+          const steal = Math.min(60, state.hsAura);
+          modifyAura('hs', -steal, 'Giám thị AI');
+          modifyAura('gv', steal, 'Giám thị AI');
+          addLog(`🕵️ <strong>${gvC.name} (AI)</strong> cướp <strong>${steal} Aura</strong>!`, 'gv');
+        } else if (gvC.id === 'gv_nguoi_truyen_lua') {
+          state.gvSkillUsedRound = true;
+          modifyAura('gv', 70, 'Người truyền lửa AI');
+          addLog(`🔥 <strong>${gvC.name} (AI)</strong> nhận <strong>+70 Aura</strong>!`, 'gv');
+        }
+      }
+
+      let playable = state.gvHand.filter(c => c.reqPhase === state.phase);
+      if (!playable.length) playable = state.gvHand.filter(c => c.reqPhase === 'ANY');
+
+      if (playable.length > 0) {
+        const chosen = playable[0];
+        state.gvHand = state.gvHand.filter(c => c.uid !== chosen.uid);
+        state.gvHand.push(drawTeacherCard());
+        state.gvLastPlayed = chosen;
+        renderPlayedSlot('gv', chosen);
+        addLog(`👨‍🏫 GV phản đòn: <strong class="text-rose-300">[${chosen.category}] ${chosen.name}</strong>`, 'gv');
+        resolveTeacherCard(chosen);
+      } else {
+        addLog('👨‍🏫 GV quan sát lớp học, chưa đánh thêm thẻ.', 'gv');
+      }
+
+      if (gvC.id === 'gv_the_duc' && !state.gvLostThisRound) {
+        modifyAura('gv', 35, 'GV thể dục siêu khỏe');
+        addLog(`💪 <strong>${gvC.name} (AI)</strong> không bị trừ điểm cuối lượt và nhận <strong>+35 Aura</strong>!`, 'gv');
+      }
+    }
+
+    function runAiStudentTurn() {
+      const hsC = getStudentChar();
+      if (!state.hsSkillUsedRound && hsC.mode === 'active') {
+        if (hsC.id === 'hs_chien_than_cup_hoc' && state.hsAura >= 100) {
+          state.hsSkillUsedRound = true;
+          triggerSkillShockwave('student');
+          modifyAura('hs', -100, 'Chiến thần AI');
+          state.hsHand.push(drawStudentCard(), drawStudentCard());
+          modifyAura('hs', 180, 'Chiến thần AI');
+          addLog(`⚡ <strong>${hsC.name} (AI)</strong> bứt phá nhận lãi <strong>+80 Aura</strong>!`, 'hs');
+        } else if (hsC.id === 'hs_thanh_ngu_gat') {
+          state.hsSkillUsedRound = true;
+          state.hsSleepingThisRound = true;
+          modifyAura('hs', 40, 'Thánh ngủ gật AI');
+          addLog(`😴 <strong>${hsC.name} (AI)</strong> hồi <strong>+40 Aura</strong>!`, 'hs');
+          return;
+        } else if (hsC.id === 'hs_chay_nhanh' && state.phase === PHASES.HETGIO) {
+          state.hsSkillUsedRound = true;
+          modifyAura('hs', 90, 'Chạy nhanh AI');
+          addLog(`🏁 <strong>${hsC.name} (AI)</strong> nhận <strong>+90 Aura</strong>!`, 'hs');
+        }
+      }
+
+      if (state.hsSleepingThisRound) return;
+
+      let playable = state.hsHand.filter(c => c.reqPhase === state.phase);
+      if (!playable.length) playable = state.hsHand.filter(c => c.reqPhase === 'ANY');
+
+      if (playable.length > 0) {
+        const chosen = playable[0];
+        state.hsHand = state.hsHand.filter(c => c.uid !== chosen.uid);
+        state.hsHand.push(drawStudentCard());
+        state.hsLastPlayed = chosen;
+        renderPlayedSlot('hs', chosen);
+        addLog(`🏃 HS phản đòn: <strong class="text-blue-300">[${chosen.category}] ${chosen.name}</strong>`, 'hs');
+        resolveStudentCard(chosen);
+      } else {
+        addLog('🏃 Học sinh AI giữ bài chờ nhịp tiếp theo.', 'hs');
+      }
+    }
+
+    // 8. UI RENDERING & WIN CONDITION
+    function renderEventBox(ev) {
+      const box = document.getElementById('eventCardBox');
+      box.classList.remove('animate-event-flip');
+      void box.offsetWidth;
+      box.classList.add('animate-event-flip');
+
+      document.getElementById('eventIcon').textContent = ev.icon;
+      document.getElementById('eventTitle').textContent = ev.name;
+      document.getElementById('eventDesc').textContent = ev.desc;
+      document.getElementById('eventPhaseTag').textContent = state.phase;
+    }
+
+    function resetPlayedSlots() {
+      document.getElementById('hsPlayedSlot').innerHTML = `
+        <span class="text-2xl opacity-40 mb-1">🃏</span>
+        <span class="text-xs text-slate-500">Chưa có bài đánh ra</span>
+      `;
+      document.getElementById('gvPlayedSlot').innerHTML = `
+        <span class="text-2xl opacity-40 mb-1">👨‍🏫</span>
+        <span class="text-xs text-slate-500">Chưa có bài đánh ra</span>
+      `;
+    }
+
+    function renderPlayedSlot(who, card) {
+      const slot = document.getElementById(who === 'hs' ? 'hsPlayedSlot' : 'gvPlayedSlot');
+      const isItem = card.category === 'Bảo bối';
+      const borderCol = who === 'hs'
+        ? (isItem
+            ? 'border-amber-400 bg-amber-950/50 shadow-[0_0_25px_rgba(251,191,36,0.45)]'
+            : 'border-emerald-400 bg-emerald-950/45 shadow-[0_0_25px_rgba(52,211,153,0.45)]')
+        : 'border-rose-400 bg-rose-950/50 shadow-[0_0_25px_rgba(244,63,94,0.45)]';
+
+      slot.innerHTML = `
+        <div class="animate-card-fly w-full h-full rounded-xl border-2 ${borderCol} p-2.5 flex flex-col justify-between text-left">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-900/80 text-slate-200">${card.category}</span>
+            <span class="text-lg">${card.icon}</span>
+          </div>
+          <div class="font-black text-xs sm:text-sm text-white my-1 leading-tight">${card.name}</div>
+          <div class="text-[11px] text-slate-300 leading-snug">${card.desc}</div>
+        </div>
+      `;
+    }
+
+    function updateUI() {
+      if (!state) return;
+      document.getElementById('roundBadge').textContent = `VÒNG ${state.round}`;
+      const phaseBadge = document.getElementById('phaseBadge');
+      const body = document.body;
+      body.classList.remove('phase-hoc', 'phase-rachoi', 'phase-hetgio');
+
+      if (state.phase === PHASES.HOC) {
+        body.classList.add('phase-hoc');
+        phaseBadge.className = 'px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase shadow-lg transition-all duration-300 bg-indigo-600 border border-indigo-300 text-white';
+        phaseBadge.textContent = '📚 NHỊP: GIỜ HỌC';
+      } else if (state.phase === PHASES.RACHOI) {
+        body.classList.add('phase-rachoi');
+        phaseBadge.className = 'px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase shadow-lg transition-all duration-300 bg-emerald-600 border border-emerald-300 text-white';
+        phaseBadge.textContent = '⚽ NHỊP: GIỜ RA CHƠI';
+      } else {
+        body.classList.add('phase-hetgio');
+        phaseBadge.className = 'px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase shadow-lg transition-all duration-300 bg-orange-600 border border-amber-300 text-white';
+        phaseBadge.textContent = '⏰ NHỊP: HẾT GIỜ';
+      }
+
+      document.getElementById('hsAuraText').textContent = state.hsAura;
+      document.getElementById('gvAuraText').textContent = state.gvAura;
+      document.getElementById('hsAuraBar').style.width = `${Math.min(100, (state.hsAura / TARGET_AURA) * 100)}%`;
+      document.getElementById('gvAuraBar').style.width = `${Math.min(100, (state.gvAura / TARGET_AURA) * 100)}%`;
+
+      const hsTags = document.getElementById('hsStatusTags');
+      hsTags.innerHTML = '';
+      if (state.hsShieldActive) hsTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold">🛟 Khiên bảo vệ</span>`;
+      if (state.hsEventShieldReady) hsTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[10px] font-bold">🛡️ Miễn trừ Sự kiện</span>`;
+      if (state.recessProtected) hsTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold">🎫 Bảo vệ Giờ ra chơi</span>`;
+      if (state.hsSleepingThisRound) hsTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/50 text-indigo-300 text-[10px] font-bold">😴 Đang ngủ dưỡng sức</span>`;
+
+      const gvTags = document.getElementById('gvStatusTags');
+      gvTags.innerHTML = '';
+      if (state.gvStunnedThisRound) gvTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-bold">🚫 Bị khóa lượt vòng này</span>`;
+      if (getTeacherChar().id === 'gv_day_lo_gio') {
+        if (state.gvSkillCooldown > 0) {
+          gvTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-600 text-slate-300 text-[10px] font-semibold">⏳ Cướp giờ hồi: ${state.gvSkillCooldown} vòng</span>`;
+        } else {
+          gvTags.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-semibold">⚡ Cướp giờ hợp pháp: Sẵn sàng</span>`;
+        }
+      }
+
+      // Skill button availability for selected character
+      const btnSkill = document.getElementById('btnUseSkill');
+      const skillBadge = document.getElementById('skillStateBadge');
+      let canUse = true;
+      let label = '● SẴN SÀNG';
+
+      if (playerChar.mode === 'passive') {
+        canUse = false;
+        label = '● NỘI TẠI TỰ ĐỘNG';
+      } else if (playerSide === 'hs') {
+        if (state.hsSleepingThisRound || state.hsSkillUsedRound) {
+          canUse = false;
+          label = '○ ĐÃ DÙNG VÒNG NÀY';
+        } else if (playerChar.id === 'hs_chien_than_cup_hoc' && state.hsAura < 100) {
+          canUse = false;
+          label = '○ CẦN 100 AURA';
+        } else if (playerChar.id === 'hs_chay_nhanh' && state.phase !== PHASES.HETGIO) {
+          canUse = false;
+          label = '○ CHỜ HẾT GIỜ';
+        }
+      } else {
+        if (playerChar.id === 'gv_hieu_truong' && state.principalUsedMatch) {
+          canUse = false;
+          label = '○ ĐÃ DÙNG TRONG VÁN';
+        } else if (playerChar.id === 'gv_day_lo_gio' && state.gvSkillCooldown > 0) {
+          canUse = false;
+          label = `○ HỒI ${state.gvSkillCooldown} VÒNG`;
+        } else if (state.gvSkillUsedRound && playerChar.id !== 'gv_hieu_truong') {
+          canUse = false;
+          label = '○ ĐÃ DÙNG VÒNG NÀY';
+        }
+      }
+
+      btnSkill.disabled = !canUse || state.aiThinking || state.isGameOver;
+      skillBadge.textContent = label;
+      skillBadge.className = canUse
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+        : 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400 border border-slate-600';
+
+      document.getElementById('btnNextTurn').disabled = state.aiThinking || state.isGameOver;
+      document.getElementById('cardsPlayedCounter').textContent = `Đã đánh: ${state.cardsPlayedThisRound}/${state.maxCardsPerRound} lá vòng này`;
+
+      const turnBanner = document.getElementById('turnBanner');
+      if (state.aiThinking) {
+        turnBanner.className = 'mt-3 py-2 px-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-center text-xs sm:text-sm font-bold text-rose-200';
+        turnBanner.textContent = `🤖 ${opponentChar.name} đang hành động...`;
+      } else {
+        turnBanner.className = 'mt-3 py-2 px-3 rounded-xl bg-blue-500/20 border border-blue-400/40 text-center text-xs sm:text-sm font-bold text-blue-200';
+        turnBanner.textContent = `👉 Lượt của bạn (${playerChar.name}) — Còn ${state.maxCardsPerRound - state.cardsPlayedThisRound} lượt đánh bài`;
+      }
+
+      const handGrid = document.getElementById('playerHandGrid');
+      handGrid.innerHTML = '';
+      let matchingCount = 0;
+
+      const hand = playerSide === 'hs' ? state.hsHand : state.gvHand;
+      hand.forEach(card => {
+        const isItem = card.category === 'Bảo bối';
+        const isMatched = card.reqPhase === 'ANY' || card.reqPhase === state.phase;
+        if (isMatched) matchingCount++;
+
+        const cardStyle = isItem
+          ? 'from-amber-950/90 via-slate-900 to-orange-950/80 border-amber-400/80 shadow-amber-500/10'
+          : 'from-blue-950/90 via-slate-900 to-cyan-950/80 border-blue-400/80 shadow-blue-500/10';
+
+        const reqBadgeStyle = isMatched
+          ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50'
+          : 'bg-slate-800 text-slate-400 border-slate-600';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = state.aiThinking || state.isGameOver || state.cardsPlayedThisRound >= state.maxCardsPerRound || (playerSide === 'hs' && state.hsSleepingThisRound);
+        btn.onclick = (e) => playCardFromHand(card.uid, e);
+        btn.className = `tcg-card relative flex flex-col justify-between text-left rounded-2xl border-2 bg-gradient-to-b ${cardStyle} p-3 shadow-xl cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed min-h-[172px]`;
+
+        btn.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                isItem ? 'bg-amber-500/25 text-amber-300' : 'bg-blue-500/25 text-blue-300'
+              }">${card.category}</span>
+              <span class="text-xl">${card.icon}</span>
+            </div>
+            <div class="font-black text-xs sm:text-sm text-white leading-snug mb-1.5">${card.name}</div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">${card.desc}</p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-700/70 flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${reqBadgeStyle}">
+              ${card.reqPhase === 'ANY' ? '⚡ Dùng mọi lúc' : `⏱️ ${card.reqPhase}`}
+            </span>
+            ${isMatched ? '<span class="text-[10px] font-black text-emerald-400">✓ KHỚP</span>' : ''}
+          </div>
+        `;
+        handGrid.appendChild(btn);
+      });
+
+      document.getElementById('handHint').textContent = matchingCount > 0
+        ? `✨ Có ${matchingCount} lá khớp nhịp hiện tại!`
+        : '💡 Dùng Bảo bối đổi nhịp hoặc Qua lượt!';
+    }
+
+    function checkWinCondition() {
+      if (!state || state.isGameOver) return false;
+      if (state.hsAura >= TARGET_AURA || state.gvAura >= TARGET_AURA) {
+        state.isGameOver = true;
+        const hsWon = state.hsAura >= TARGET_AURA && state.hsAura >= state.gvAura;
+        const playerWon = (playerSide === 'hs' && hsWon) || (playerSide === 'gv' && !hsWon);
+
+        playSfx(playerWon ? 'win' : 'damage');
+        document.getElementById('modalEmoji').textContent = playerWon ? '🏆' : '📚';
+        document.getElementById('modalTitle').textContent = playerWon ? 'CHIẾN THẮNG RỰC RỠ!' : 'ĐỐI THỦ VỀ ĐÍCH TRƯỚC!';
+        document.getElementById('modalTitle').className = playerWon
+          ? 'text-2xl sm:text-3xl font-black text-amber-300 mb-2'
+          : 'text-2xl sm:text-3xl font-black text-rose-400 mb-2';
+        document.getElementById('modalSubtitle').textContent = playerWon
+          ? `Bạn (${playerChar.name}) đã chạm mốc 1000 Aura ở Vòng ${state.round}!`
+          : `${opponentChar.name} đã cán mốc 1000 Aura ở Vòng ${state.round}. Thử lại chiến thuật mới nhé!`;
+
+        document.getElementById('modalHsScore').textContent = `${state.hsAura} Aura`;
+        document.getElementById('modalGvScore').textContent = `${state.gvAura} Aura`;
+
+        const modal = document.getElementById('endGameModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return true;
+      }
+      return false;
+    }
+
+    
+    window.chooseFaction = chooseFaction;
+    window.backToFaction = backToFaction;
+    window.selectCharacter = selectCharacter;
+    window.openCharacterSelect = openCharacterSelect;
+    window.toggleSound = toggleSound;
+    window.resetGame = resetGame;
+    window.startRound8Preset = startRound8Preset;
+    window.activatePlayerSkill = activatePlayerSkill;
+    window.endPlayerTurn = endPlayerTurn;
+    window.playCardFromHand = playCardFromHand;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncCharacterLabels();
+      resetGame(false);
+      document.getElementById('setupScreen').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
